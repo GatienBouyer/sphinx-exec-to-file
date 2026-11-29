@@ -26,13 +26,15 @@ class ExecToFileDomain(Domain):
     """Name of the domain, i.e. the directive and role prefix."""
     data_version = 0
     """Version of the format of the data attribute cached by Sphinx."""
+    directives = {
+        ExecCodeDirective.name: ExecCodeDirective,
+        ExecFileDirective.name: ExecFileDirective,
+    }
 
     @classmethod
     def register(cls, app: Sphinx) -> None:
         """Register the domain and its dependencies in the Sphinx registry."""
         app.add_domain(cls)
-        app.add_directive_to_domain(cls.name, ExecCodeDirective.name, ExecCodeDirective)
-        app.add_directive_to_domain(cls.name, ExecFileDirective.name, ExecFileDirective)
         app.add_config_value(
             "exec_code_file_markers",
             default="<>",
