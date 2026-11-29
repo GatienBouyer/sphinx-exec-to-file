@@ -65,38 +65,33 @@ class AbstractExec(SphinxDirective, ABC):
         self.env.note_reread()  # tell sphinx to re-run the directive each time
         cwd = self.cwd
         paths_to_create: set[Path] = set()
-        for file in self.options.get("capture-file", "").split("\n"):
-            if file.strip() == "":
-                continue
+
+        def add_file(file: str) -> Path:
             path = cwd / file
             if path in paths_to_create:
                 raise self.warning(f"duplicate file '{file}' in '{self.name}' captured twice")
             if path.exists():
                 raise self.warning(f"'{self.name}' will overwrite the file {path}")
             paths_to_create.add(path)
+            return path
+
+        for file in self.options.get("capture-file", "").split("\n"):
+            if file.strip() == "":
+                continue
+            add_file(file)
 
         paths_to_replace = paths_to_create.copy()
 
         # pylint: disable=consider-using-with # subprocess closes them by default, see close_fd
         if stdout := self.options.get("capture-stdout", None):
-            stdout_path = cwd / stdout
-            if stdout_path in paths_to_create:
-                raise self.warning(f"duplicate file '{stdout}' in '{self.name}' captured twice")
-            if stdout_path.exists():
-                raise self.warning(f"'{self.name}' will overwrite the file {stdout_path}")
-            paths_to_create.add(stdout_path)
+            stdout_path = add_file(stdout)
             stdout_path.parent.mkdir(parents=True, exist_ok=True)
             stdout_fd = open(stdout_path, "wb")
         else:
             stdout_fd = None
         if stderr := self.options.get("capture-stderr", None):
             if stderr != stdout:
-                stderr_path = cwd / stderr
-                if stderr_path in paths_to_create:
-                    raise self.warning(f"duplicate file '{stderr}' in '{self.name}' captured twice")
-                if stderr_path.exists():
-                    raise self.warning(f"'{self.name}' will overwrite the file {stderr_path}")
-                paths_to_create.add(stderr_path)
+                stderr_path = add_file(stderr)
                 stderr_path.parent.mkdir(parents=True, exist_ok=True)
                 stderr_fd: StdIoFd = open(stderr_path, "wb")
             else:
