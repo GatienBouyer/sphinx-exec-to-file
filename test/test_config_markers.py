@@ -14,6 +14,7 @@ from sphinx.testing.util import SphinxTestApp
 )
 def test_config_marker_chars_tuple(app: SphinxTestApp, ref_path: Path) -> None:
     """Test in which the exec_code_file_markers config option is used with '("{", "}")'."""
+    (app.srcdir / "data.csv").unlink(missing_ok=True)  # if app was also build by other test
     app.build()
     warnings = app.warning.getvalue()
     assert not warnings
@@ -28,6 +29,7 @@ def test_config_marker_chars_tuple(app: SphinxTestApp, ref_path: Path) -> None:
 )
 def test_config_marker_chars_string(app: SphinxTestApp, ref_path: Path) -> None:
     """Test in which the exec_code_file_markers config option is used with '{}'."""
+    (app.srcdir / "data.csv").unlink(missing_ok=True)  # if app was also build by other test
     app.build()
     warnings = app.warning.getvalue()
     assert not warnings
@@ -38,9 +40,10 @@ def test_config_marker_chars_string(app: SphinxTestApp, ref_path: Path) -> None:
 @pytest.mark.sphinx(
     buildername="text",
     testroot="exec-code-config-marker-chars",
-    confoverrides={"exec_code_file_markers": "-"}
+    confoverrides={"exec_code_file_markers": "-"},
 )
 def test_config_marker_chars_invalid(app: SphinxTestApp) -> None:
     """Test in which the exec_code_file_markers config option is used with an invalid value."""
+    (app.srcdir / "data.csv").unlink(missing_ok=True)  # if app was also build by other test
     with pytest.raises(ValueError):
         app.build()

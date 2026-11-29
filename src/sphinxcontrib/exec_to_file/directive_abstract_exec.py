@@ -71,14 +71,19 @@ class AbstractExec(SphinxDirective, ABC):
             path = cwd / file
             if path in paths_to_create:
                 raise self.warning(f"duplicate file '{file}' in '{self.name}' captured twice")
+            if path.exists():
+                raise self.warning(f"'{self.name}' will overwrite the file {path}")
             paths_to_create.add(path)
 
         paths_to_replace = paths_to_create.copy()
 
         # pylint: disable=consider-using-with # subprocess closes them by default, see close_fd
         if stdout := self.options.get("capture-stdout", None):
-            if (stdout_path := cwd / stdout) in paths_to_create:
+            stdout_path = cwd / stdout
+            if stdout_path in paths_to_create:
                 raise self.warning(f"duplicate file '{stdout}' in '{self.name}' captured twice")
+            if stdout_path.exists():
+                raise self.warning(f"'{self.name}' will overwrite the file {stdout_path}")
             paths_to_create.add(stdout_path)
             stdout_path.parent.mkdir(parents=True, exist_ok=True)
             stdout_fd = open(stdout_path, "wb")
@@ -86,8 +91,11 @@ class AbstractExec(SphinxDirective, ABC):
             stdout_fd = None
         if stderr := self.options.get("capture-stderr", None):
             if stderr != stdout:
-                if (stderr_path := cwd / stderr) in paths_to_create:
+                stderr_path = cwd / stderr
+                if stderr_path in paths_to_create:
                     raise self.warning(f"duplicate file '{stderr}' in '{self.name}' captured twice")
+                if stderr_path.exists():
+                    raise self.warning(f"'{self.name}' will overwrite the file {stderr_path}")
                 paths_to_create.add(stderr_path)
                 stderr_path.parent.mkdir(parents=True, exist_ok=True)
                 stderr_fd: StdIoFd = open(stderr_path, "wb")
