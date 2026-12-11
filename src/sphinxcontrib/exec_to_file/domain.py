@@ -14,6 +14,10 @@ from sphinx.domains import Domain
 from sphinx.environment import BuildEnvironment
 from sphinx.util.logging import getLogger
 
+from sphinxcontrib.exec_to_file.directive_abstract_exec import \
+    EVENT_NAME_EXEC_FINISHED
+from sphinxcontrib.exec_to_file.directive_abstract_exec import \
+    EVENT_NAME_OVERRIDING_FILE
 from sphinxcontrib.exec_to_file.directive_code import ExecCodeDirective
 from sphinxcontrib.exec_to_file.directive_file import ExecFileDirective
 
@@ -39,6 +43,8 @@ class ExecToFileDomain(Domain):
             rebuild="env",
             types=[tuple, str],
         )
+        app.add_event(EVENT_NAME_OVERRIDING_FILE)
+        app.add_event(EVENT_NAME_EXEC_FINISHED)
         app.add_config_value(
             "exec_code_runners",
             default={

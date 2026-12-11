@@ -138,6 +138,40 @@ instead of the default `<file.png>`.
 E.g. "{}" would allow to use `{file.png}`.
 
 
+## Extension events
+
+### exec-capture-finished
+This event is emitted every time a execution is done by a directive.
+
+```python
+from subprocess import CompletedProcess, SubprocessError
+def check_execution_result(app: Sphinx, result: CompletedProcess) -> None:
+	if "my-prog" in result.args and result.returncode not in (0,1,2):
+		raise SubprocessError("Wrong termination of my-prog:" + result.returncode)
+```
+
+### exec-capture-an-existing-file
+This event is emitted when a file captured by a directive already exists on the filesystem.
+
+```python
+def capture_override_file(app: Sphinx, file: Path) -> None:
+	...
+```
+
+By default, a warning is raised if the may capture will override a file.
+Setting a listener to this event disable this warning.
+
+### Configuration
+Put the code of the callbacks e.g. inside your conf.py
+and connected them to the events in the setup of Sphinx.
+
+``` python
+def setup(app: Sphinx) -> None:
+	app.connect("exec-capture-finished", check_execution_result)
+	app.connect("exec-capture-an-existing-file", capture_override_file)
+```
+
+
 ## Directive options
 
 The `exec:code` and `exec-file` directives supports the same options.

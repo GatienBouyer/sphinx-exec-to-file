@@ -31,6 +31,9 @@ def option_positive_float(argument: str) -> float:
 StdIoFd: TypeAlias = IO[str] | IO[bytes] | int | None
 """Type of what subprocess.run accepts for stdout and stderr."""
 
+EVENT_NAME_OVERRIDING_FILE = "exec-capture-an-existing-file"
+EVENT_NAME_EXEC_FINISHED = "exec-capture-finished"
+
 
 class Capture(NamedTuple):
     """Files to be captured by the directive."""
@@ -71,7 +74,9 @@ class AbstractExec(SphinxDirective, ABC):
             if path in paths_to_create:
                 raise self.warning(f"duplicate file '{file}' in '{self.name}' captured twice")
             if path.exists():
-                raise self.warning(f"'{self.name}' will overwrite the file {path}")
+                results = self.env.events.emit(EVENT_NAME_OVERRIDING_FILE, path)
+                if not results:
+                    raise self.warning(f"'{self.name}' will overwrite the file {path}")
             paths_to_create.add(path)
             return path
 
@@ -149,6 +154,8 @@ class AbstractExec(SphinxDirective, ABC):
         except subprocess.TimeoutExpired:
             raise self.severe(f"Timeout expired in the '{self.name}' directive "
                               f"({timeout}s) for the command:\n{logged_command}\n") from None
+
+        self.env.events.emit(EVENT_NAME_EXEC_FINISHED, res)
 
         if "ignore-exit" not in self.options and res.returncode != 0:
             raise self.warning(f"Command executed by the '{self.name}' directive has failed:\n"

@@ -35,6 +35,19 @@ def test_script_failure_ignore(app: SphinxTestApp, ref_path: Path) -> None:
 
 @pytest.mark.sphinx(
     buildername="text",
+    testroot="exec-code-script-failure-ignored-2",
+)
+def test_script_failure_ignore_using_event_handler(app: SphinxTestApp, ref_path: Path) -> None:
+    """Test in which the event is used to accept exclusively the exit code == 2."""
+    app.build()
+    warnings = app.warning.getvalue()
+    assert not warnings
+    diff = dircmp(output := app.outdir, ref := ref_path / "csv-table")
+    assert not (diff.diff_files or diff.left_only or diff.right_only), f"{output} != {ref}"
+
+
+@pytest.mark.sphinx(
+    buildername="text",
     testroot="exec-code-timeout",
 )
 def test_timeout(app: SphinxTestApp) -> None:

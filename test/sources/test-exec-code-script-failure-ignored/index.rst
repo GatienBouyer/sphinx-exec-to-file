@@ -4,7 +4,7 @@
     :hide-code:
     :ignore-exit:
 
-    local_prog.py <data.csv>
+    exit_with_2.py <data.csv>
 
 .. csv-table:: Frozen Delights!
     :widths: 15,10,30
